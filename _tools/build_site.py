@@ -24,7 +24,7 @@ MAIL = "kanagawaorchestra2026renraku@gmail.com"
 # 団員専用アプリ（別の Firebase プロジェクト。加入が確定した団員だけがログインできる）
 MEMBER_APP = "https://kanagawa-connect-official.web.app/"
 PDF = "docs/recruitment-guidelines.pdf"
-LASTMOD = "2026-11-23"
+LASTMOD = "2026-12-14"
 # 参加費の想定（未確定。資金集めの状況で変わる）
 FEE_PLAN = "1回の演奏会ごとに約6,000円を想定しています（資金集めの状況によっては約8,000〜10,000円）"
 # お知らせの受け取り登録の種類（_tools/firebase/src/notify-logic.js・firestore.rules と同じ）
@@ -34,6 +34,7 @@ NOTIFY_TOPICS = [("concert", "演奏会の日程・会場が決まったとき")
 
 # お知らせ（新しい順。ホームには先頭の5件を表示）
 NEWS = [
+    ("2026-12-14", "投票の結果、サブメイン曲の2曲目がボロディンの「韃靼人の踊り」に決まりました", "concert.html#vote"),
     ("2026-11-23", "サブメイン曲の2曲目の投票は、上位4曲による最終決戦に進みました（締切：11月27日（金）23:59）", "concert.html#vote"),
     ("2026-11-15", "サブメイン曲の2曲目の投票を始めました", "concert.html#vote"),
     ("2026-11-01", "演奏会の日程などをメールで受け取れる「お知らせの受け取り登録」を始めました", "notify.html"),
@@ -58,11 +59,8 @@ FOOTER_EXTRA = [("notify.html", "お知らせをメールで受け取る"), ("fl
 
 NEW_TAB = '<span class="visually-hidden">（新しいタブで開きます）</span>'
 
-# サブメイン2曲目の投票（Googleフォーム）。予選（forms.gle/yoYbxeFBHeKtnppKA）は終了し、上位4曲の最終決戦
-VOTE_FORM_URL = "https://forms.gle/GxSLfeQNjQtbH33k7"
-VOTE_EMBED_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeJT6GIkksvhB2jeJqekzzghlDETL2ejubr-E3fmaV-m5dfzg/viewform?embedded=true"
-VOTE_DEADLINE = "11月27日（金）23:59"
-VOTE_RESULT = "11月28日（土）"
+# サブメイン2曲目は投票（予選・上位4曲の最終決戦。Googleフォーム）で決定済み
+SUBMAIN2 = "ボロディン：歌劇「イーゴリ公」より「韃靼人の踊り」"
 ICON_EXT = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
 ICON_DL = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
 ICON_IG = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="0.6"/></svg>'
@@ -107,12 +105,12 @@ def badge_open(text="募集中"):
 
 
 def program_list():
-    """第1回演奏会のプログラム構成（演奏順）。サブメイン2は投票受付中、アンコール2は検討中。
+    """第1回演奏会のプログラム構成（演奏順）。サブメイン2は投票で決定、アンコール2は検討中。
     アンコール1は決定済みだが、アンコールなので曲名は公表しない（当日のお楽しみ）。"""
     return f'''        <ol class="program-list">
           <li><span class="program-list__part">オープニング</span><span class="program-list__detail">ブラームス：ハンガリー舞曲第5番 {planned()}</span></li>
           <li><span class="program-list__part">サブメイン1</span><span class="program-list__detail">ドヴォルザーク：序曲「謝肉祭」 作品92 {planned()}</span></li>
-          <li><span class="program-list__part">サブメイン2</span><span class="program-list__detail"><a href="concert.html#vote">投票で決定</a> {badge_open("投票受付中")}</span></li>
+          <li><span class="program-list__part">サブメイン2</span><span class="program-list__detail">{SUBMAIN2} {planned()}</span></li>
           <li class="program-list__main"><span class="program-list__part">メインプログラム</span><span class="program-list__detail">ドヴォルザーク：交響曲第7番 {planned()}</span></li>
           <li><span class="program-list__part">アンコール1</span><span class="program-list__detail">当日のお楽しみ {planned("決定")}</span></li>
           <li><span class="program-list__part">アンコール2</span><span class="program-list__detail">{pending("検討中")}</span></li>
@@ -126,10 +124,10 @@ def program_call_section(id_prefix="program-call", cls="section--tinted"):
 {title("Program", f"{id_prefix}-title", "演奏会の曲目を、<br>一緒に決めませんか？")}
         <p>第1回演奏会では、ドヴォルザーク交響曲第7番をメインプログラムとして取り上げる予定です。</p>
         <p>オープニングにはブラームスの「ハンガリー舞曲第5番」、サブメインの1曲目にはドヴォルザークの序曲「謝肉祭」を予定しています。</p>
-        <p>アンコールの1曲目は決まりました（曲名は当日のお楽しみです）。サブメインの2曲目は、投票で決めます（<a href="concert.html#vote">演奏会ページから投票できます</a>）。アンコールの2曲目は、決まり次第お知らせします。</p>
+        <p>アンコールの1曲目は決まりました（曲名は当日のお楽しみです）。サブメインの2曲目は、皆さんの投票でボロディンの「韃靼人の踊り」に決まりました。アンコールの2曲目は、決まり次第お知らせします。</p>
 {program_list()}
         <div class="section-more">
-          <a class="btn btn--primary" href="concert.html#vote">サブメイン2曲目に投票する</a>
+          {btn("concert.html", "第1回演奏会について", "primary")}
         </div>
       </div>
     </section>
@@ -441,7 +439,7 @@ index_body = f'''    <section class="hero" aria-labelledby="hero-title">
 {row("練習日・会場", pending("未定（決まり次第お知らせします）"))}
 {row("参加費", "1回の演奏会ごとに約6,000〜10,000円を想定 " + pending("未確定"))}
 {row("演奏会の日程・会場", pending("未定（決まり次第お知らせします）"))}
-{row("曲目", "4曲が決定（アンコール1曲は当日のお楽しみ）。サブメイン2は " + badge_open("投票受付中") + "、アンコール2は " + pending("検討中"))}
+{row("曲目", "5曲が決定（アンコール1曲は当日のお楽しみ）。アンコール2は " + pending("検討中"))}
 {row("団員", badge_open() + " 全楽器を募集中。特に弦楽器を募集しています")}
         </dl>
         <p class="note">最終更新日：<time datetime="{LASTMOD}">{LASTMOD_JA}</time></p>
@@ -509,7 +507,7 @@ index_body = f'''    <section class="hero" aria-labelledby="hero-title">
           <p class="concert-feature__work" lang="en">Symphony No. 7</p>
           <p class="concert-feature__ja">ドヴォルザーク：交響曲第7番 ニ短調 作品70</p>
         </div>
-        <p>メインプログラムとして予定しています。オープニングはブラームスの「ハンガリー舞曲第5番」、サブメインの1曲目はドヴォルザークの序曲「謝肉祭」を予定しています。サブメインの2曲目は投票で決め、アンコールの2曲目は決まり次第お知らせします（アンコールの1曲目は決定済み・当日のお楽しみです）。</p>
+        <p>メインプログラムとして予定しています。オープニングはブラームスの「ハンガリー舞曲第5番」、サブメインの1曲目はドヴォルザークの序曲「謝肉祭」を予定しています。サブメインの2曲目は投票でボロディンの「韃靼人の踊り」に決まりました。アンコールの2曲目は決まり次第お知らせします（アンコールの1曲目は決定済み・当日のお楽しみです）。</p>
         <p class="small muted">開催日・会場は決定次第お知らせします。</p>
         <div class="section-more">
           {btn("concert.html", "第1回演奏会について", "outline-light")}
@@ -934,7 +932,7 @@ concert_body = page_header("Concert", "第1回演奏会", "学生が中心とな
         <dl class="info-list">
 {row("オープニング", "ブラームス：ハンガリー舞曲第5番 " + planned())}
 {row("サブメイン1", "ドヴォルザーク：序曲「謝肉祭」 作品92 " + planned())}
-{row("サブメイン2", '<a href="#vote">投票で決定</a> ' + badge_open("最終決戦の投票受付中") + f'<br><span class="small">予選の上位4曲で最終決戦を行っています（締切：{VOTE_DEADLINE}／結果発表：{VOTE_RESULT}）。このページの下から投票できます。</span>')}
+{row("サブメイン2", SUBMAIN2 + " " + planned() + '<br><span class="small">投票（予選・最終決戦）で決まりました。</span>')}
 {row("メインプログラム", "ドヴォルザーク：交響曲第7番 " + planned())}
 {row("アンコール1", "当日のお楽しみ " + planned("決定") + '<br><span class="small">曲目は決まりました。アンコールのため、曲名は演奏会当日まで公表しません。</span>')}
 {row("アンコール2", pending("検討中") + '<br><span class="small">決まり次第お知らせします。</span>')}
@@ -949,21 +947,10 @@ concert_body = page_header("Concert", "第1回演奏会", "学生が中心とな
     </section>
 
     <section class="section section--tinted" id="vote" aria-labelledby="vote-title">
-      <div class="container container--narrow">
-{title("Vote", "vote-title", "サブメイン2曲目の投票<br>（最終決戦）")}
-        <p class="text-center">予選では、39名の方にご投票いただきました。ありがとうございました！<br class="u-pc">予選の上位4曲で、最終決戦を行います。</p>
-        <ul class="vote-points">
-          <li>どなたでも投票できます（1人1回、1曲を選んでください）</li>
-          <li>締切：{VOTE_DEADLINE}</li>
-          <li>結果発表：{VOTE_RESULT}</li>
-        </ul>
-        <div class="btn-group btn-group--center">
-          <a class="btn btn--primary" href="{VOTE_FORM_URL}" target="_blank" rel="noopener noreferrer">投票フォームを開く{NEW_TAB}</a>
-        </div>
-        <p class="note text-center">フォームがうまく表示されないときは、上のボタンから開いてください。</p>
-        <div class="form-embed form-embed--vote">
-          <iframe src="{VOTE_EMBED_URL}" width="100%" height="1620" title="サブメイン2曲目の投票フォーム（最終決戦）" loading="lazy" frameborder="0" marginheight="0" marginwidth="0">読み込んでいます…</iframe>
-        </div>
+      <div class="container container--narrow text-center">
+{title("Vote", "vote-title", "サブメイン2曲目の投票結果")}
+        <p>投票の結果、サブメインの2曲目は<strong>{SUBMAIN2}</strong>に決まりました。</p>
+        <p>予選・最終決戦に投票してくださった皆さん、ありがとうございました！</p>
       </div>
     </section>
 
@@ -978,6 +965,10 @@ concert_body = page_header("Concert", "第1回演奏会", "学生が中心とな
         <div class="card u-mb-md">
           <h3 class="card__title">ドヴォルザーク　序曲「謝肉祭」 作品92（サブメイン1）</h3>
           <p>1891年に書かれた、「自然と人生と愛」という3つの序曲の2曲目です。打楽器が活躍するにぎやかなお祭りの音楽で、途中には静かでおだやかな部分もあります。</p>
+        </div>
+        <div class="card">
+          <h3 class="card__title">ボロディン　歌劇「イーゴリ公」より「韃靼人の踊り」（サブメイン2）</h3>
+          <p>ロシアの作曲家アレクサンドル・ボロディン（1833–1887）のオペラ「イーゴリ公」の中で踊られる音楽です。異国情緒あふれる美しい旋律と、打楽器が活躍する激しく華やかな踊りの対比が魅力です。</p>
         </div>
         <div class="card">
           <h3 class="card__title">ドヴォルザーク　交響曲第7番 ニ短調 作品70（メインプログラム）</h3>
@@ -1123,7 +1114,7 @@ nf_body = f'''    <div class="page-header">
 
 # ================================================================ SUGGEST（曲目候補の提案）
 # オープニング（ハンガリー舞曲第5番）・サブメイン1（序曲「謝肉祭」）・アンコール1（非公表）は決まり、
-# サブメイン2は投票（演奏会ページ）で決める。アンコール2は運営で検討するため、曲目候補の募集は終了（SUGGEST_OPEN = False）。
+# サブメイン2は投票で決定（韃靼人の踊り）。アンコール2は運営で検討するため、曲目候補の募集は終了（SUGGEST_OPEN = False）。
 # 過去の提案のカテゴリ（opening・submain・submain2・encore1）は、管理画面・ルールでそのまま扱える
 SONG_CATS = [("encore2", "アンコール曲2")]  # 募集を再開するときに使うカテゴリ
 
@@ -1245,10 +1236,9 @@ suggest_form_section = (f'''    <section class="section section--tinted" aria-la
 {title("Suggest", "suggest-form-title", "曲目候補の募集は終了しました")}
         <div class="card text-center">
           <p>たくさんのご提案、ありがとうございました。曲目候補の募集は終了しました。</p>
-          <p>サブメインの2曲目は、演奏会ページで投票を受け付けています。</p>
+          <p>サブメインの2曲目は、皆さんの投票でボロディンの「韃靼人の踊り」に決まりました。</p>
           <div class="btn-group btn-group--center">
-            <a class="btn btn--primary" href="concert.html#vote">サブメイン2曲目に投票する</a>
-            {btn("concert.html", "第1回演奏会のページへ")}
+            {btn("concert.html", "第1回演奏会のページへ", "primary")}
           </div>
         </div>
       </div>
@@ -1261,7 +1251,7 @@ suggest_body = page_header("Program suggestions", "曲目候補の提案", "演�
 {title("Together", "suggest-intro-title", "演奏する人が、演奏会をつくる")}
         <p>第1回演奏会では、ドヴォルザーク交響曲第7番をメインプログラムとして取り上げる予定です。</p>
         <p>オープニングにはブラームスの「ハンガリー舞曲第5番」、サブメインの1曲目にはドヴォルザークの序曲「謝肉祭」を予定しています。</p>
-        <p>アンコールの1曲目は決まりました（曲名は当日のお楽しみです）。サブメインの2曲目は、投票で決めます（<a href="concert.html#vote">演奏会ページから投票できます</a>）。アンコールの2曲目は、決まり次第お知らせします。</p>
+        <p>アンコールの1曲目は決まりました（曲名は当日のお楽しみです）。サブメインの2曲目は、皆さんの投票でボロディンの「韃靼人の踊り」に決まりました。アンコールの2曲目は、決まり次第お知らせします。</p>
 {program_list()}
       </div>
     </section>
@@ -1963,7 +1953,7 @@ PAGES = [
      "かながわコネクトオーケストラへのお問い合わせ窓口。参加希望は参加希望フォーム、その他のご連絡はメールで受け付けています。",
      contact_body, breadcrumb_ld("お問い合わせ", "contact.html")),
     ("suggest.html", "曲目候補の提案",
-     "かながわコネクトオーケストラ第1回演奏会の曲目候補の募集は終了しました。サブメイン2曲目は演奏会ページで投票を受け付けています。",
+     "かながわコネクトオーケストラ第1回演奏会の曲目候補の募集は終了しました。サブメイン2曲目は投票でボロディンの「韃靼人の踊り」に決まりました。",
      suggest_body, breadcrumb_ld("曲目候補の提案", "suggest.html"),
      '\n  <script src="js/suggest.bundle.js" defer></script>' if SUGGEST_OPEN else ''),
     ("sponsor.html", "ご支援・協賛のご案内",
